@@ -4,104 +4,161 @@ title: "Journal · Brian Curran"
 description: "Notes from building data pipeline projects while looking for my next data role."
 nav: journal
 ---
-    <h2 style="font-size:1.9rem;margin-bottom:12px">Journal</h2>
-    <p class="intro-j">Short write-ups of the data projects I'm building: the problem, the approach, and what the results showed.</p>
+<h2 style="font-size:1.9rem;margin-bottom:12px">Journal</h2>
+<p class="intro-j">Short write-ups of the data projects I'm building: the problem, the approach, and what the results
+  showed.</p>
 
-    <article class="entry">
-      <time datetime="2026-11-23">November 23, 2026</time>
-      <h2>AI Data Center Scaling Planner: From Training Run to Power and Cost</h2>
-      <p>
-        This notebook takes a planned AI training run, measured in FLOP, and works out what a data center
-        planner has to line up: the number of accelerators, IT and facility megawatts, energy use, and
-        capital cost. It then lays those out year by year against the power available, which shows when to
-        file for grid interconnection and when to start construction.
-      </p>
-      <p>
-        The method follows the Kaplan and Chinchilla scaling-law papers. Hardware, facility, and price
-        defaults come from published sources and are cited in the notebook. A validation section re-derives
-        figures the papers report directly and fails loudly if a change breaks the math.
-      </p>
-      <p>
-        It is a planning calculator, not a forecast. The default run sizes extrapolate a historical trend,
-        and the notebook says so. I designed the calculations and checked the results, using AI tools to
-        generate the code.
-      </p>
-      <p class="plinks">
-        <a href="../planner/">Try the calculator</a>
-        <a href="https://github.com/bcurran2/data-center-scaling-planner">Repository</a>
-        <a href="https://colab.research.google.com/github/bcurran2/data-center-scaling-planner/blob/main/dc_scaling_planner.ipynb">Open in Colab</a>
-        <a href="https://mybinder.org/v2/gh/bcurran2/data-center-scaling-planner/main?labpath=dc_scaling_planner.ipynb">Open in Binder</a>
-      </p>
-    </article>
+<article class="entry">
+  <time datetime="2026-12-01">December 1, 2026</time>
+  <h2>Sweeping the Moon: A Physics Notebook Built on a Game</h2>
+  <p>
+    In the game Moon Sweepers you start with a toothbrush and a Moon covered in dust, then upgrade to
+    brooms, vehicles, and robots. This notebook runs the same idea with real physics: how much regolith
+    there is, how long each tool tier would take, what a fleet of self-replicating robots changes, what
+    the dust could be turned into, and whether removing it would affect the Moon's orbit, Earth's tides,
+    or the length of a day.
+  </p>
+  <p>
+    One person with a broom would need about 12 million years to give the Moon a single 1 cm pass. The
+    full regolith layer is about 450 trillion tonnes, and a robot fleet that doubles every year could dig
+    it all out in about 76 years. If every tonne were shipped to Earth, the Moon's orbit would rise by
+    about 12 km and Earth's day would get about 13 milliseconds longer.
+  </p>
+  <p>
+    Every assumption sits in one parameters cell, sliders replay the job with your own numbers, and the
+    README graphics are redrawn from the notebook's own results. I designed the calculations and checked
+    the results, using AI tools to generate the code.
+  </p>
+  <p class="plinks"><a href="https://github.com/bcurran2/sweeping-the-moon">Repository</a></p>
+</article>
 
-    <article class="entry">
-      <time datetime="2026-11-23">November 23, 2026</time>
-      <h2>GitHub Issues Sync: An Incremental API-to-BigQuery Load</h2>
-      <p>
-        This pipeline syncs issues from the public dbt-core repository into BigQuery every day. Each run
-        reads the newest update already loaded and requests only issues changed since then. Raw rows are
-        appended, and a window function keeps the latest version of each issue for the clean table and
-        the dbt monthly summary. Retries with backoff, rate-limit handling, and logging cover the API calls.
-      </p>
-      <p>
-        GitHub's <em>since</em> filter is inclusive, so every run re-fetches a few issues it has already
-        loaded. During testing, one issue was captured only because of that overlap. A strict cursor
-        would have missed it permanently, and the deduplication step absorbs the repeats safely.
-      </p>
-      <p class="plinks"><a href="https://github.com/bcurran2/github-issues-sync">Repository</a></p>
-    </article>
+<article class="entry">
+  <time datetime="2026-11-29">November 29, 2026</time>
+  <h2>Olist Marketplace Pipeline: Cleaning Real E-Commerce Data with dbt</h2>
+  <p>
+    This project models about 100,000 real orders from Olist, a Brazilian e-commerce marketplace. Python
+    loads the nine raw CSV files into DuckDB as text, and dbt Core casts and cleans them in staging models,
+    then builds tables for orders, customers, sellers, products, and category performance. GitHub Actions
+    downloads the data and runs the full build and all 85 tests on every push.
+  </p>
+  <p>
+    Most of the work was in the data. Customer IDs change with every order, so repeat buyers only show up
+    through a separate ID. Six of Olist's English category names are misspelled or mistranslated, and the
+    geolocation table carries 261,831 exact duplicate rows. Problems with a clear fix are handled in the
+    models. The rest are flagged by five warning tests, so they stay visible.
+  </p>
+  <p>
+    The clearest finding: more than half of late orders get a 1-star review, compared with about 7% of
+    on-time orders. I built and tested each model myself in VS Code, one step at a time, with AI tools
+    as a guide.
+  </p>
+  <p class="plinks"><a href="https://github.com/bcurran2/olist-marketplace-pipeline">Repository</a></p>
+</article>
 
-    <article class="entry">
-      <time datetime="2026-11-17">November 17, 2026</time>
-      <h2>EIA Electricity Price Pipeline: API to Dashboard</h2>
-      <p>
-        This project loads U.S. retail electricity prices from the EIA API into BigQuery with Python on a
-        schedule. dbt cleans the data in a staging layer and builds a year-over-year price table with a
-        <code>LAG</code> window function, with tests on the key columns. Dashboards in Tableau Public and
-        Power BI read from the final table.
-      </p>
-      <p>
-        It was also my first project managed entirely through a git workflow: a new repository, small
-        commits, and each change reviewed before it was pushed.
-      </p>
-      <p class="plinks">
-        <a href="https://github.com/bcurran2/eia-energy-pipeline">Repository</a>
-        <a href="https://public.tableau.com/app/profile/brian.curran/viz/ResidentialElectricityPricesColoradovs_Texas/EIADashboard">Tableau dashboard</a>
-      </p>
-    </article>
+<article class="entry">
+  <time datetime="2026-11-23">November 23, 2026</time>
+  <h2>AI Data Center Scaling Planner: From Training Run to Power and Cost</h2>
+  <p>
+    This notebook takes a planned AI training run, measured in FLOP, and works out what a data center
+    planner has to line up: the number of accelerators, IT and facility megawatts, energy use, and
+    capital cost. It then lays those out year by year against the power available, which shows when to
+    file for grid interconnection and when to start construction.
+  </p>
+  <p>
+    The method follows the Kaplan and Chinchilla scaling-law papers. Hardware, facility, and price
+    defaults come from published sources and are cited in the notebook. A validation section re-derives
+    figures the papers report directly and fails loudly if a change breaks the math.
+  </p>
+  <p>
+    It is a planning calculator, not a forecast. The default run sizes extrapolate a historical trend,
+    and the notebook says so. I designed the calculations and checked the results, using AI tools to
+    generate the code.
+  </p>
+  <p class="plinks">
+    <a href="../planner/">Try the calculator</a>
+    <a href="https://github.com/bcurran2/data-center-scaling-planner">Repository</a>
+    <a
+      href="https://colab.research.google.com/github/bcurran2/data-center-scaling-planner/blob/main/dc_scaling_planner.ipynb">Open
+      in Colab</a>
+    <a href="https://mybinder.org/v2/gh/bcurran2/data-center-scaling-planner/main?labpath=dc_scaling_planner.ipynb">Open
+      in Binder</a>
+  </p>
+</article>
 
-    <article class="entry">
-      <time datetime="2026-10-29">October 29, 2026</time>
-      <h2>Building Electricity Baseline Screening: From Analysis to Pipeline</h2>
-      <p>
-        I extended the baseline analysis into a repeatable pipeline with Python ingestion, dbt models in
-        staging, intermediate, and mart layers, about 25 data tests, and GitHub Actions. I designed the
-        analysis and validated the results, using AI tools to generate the code. A full
-        run reproduced the original results exactly, including the same 1,089 reliable building baselines.
-      </p>
-      <p>
-        I also rebuilt the Tableau dashboard in Power BI Desktop to compare how the two tools handle the
-        same data.
-      </p>
-      <p class="plinks"><a href="https://github.com/bcurran2/building-energy-baseline-screening">Repository</a><a href="https://public.tableau.com/app/profile/brian.curran/viz/BuildingElectricalBaselineScreening/BuildingElectricityBaselineScreening">Tableau dashboard</a></p>
-    </article>
+<article class="entry">
+  <time datetime="2026-11-23">November 23, 2026</time>
+  <h2>GitHub Issues Sync: An Incremental API-to-BigQuery Load</h2>
+  <p>
+    This pipeline syncs issues from the public dbt-core repository into BigQuery every day. Each run
+    reads the newest update already loaded and requests only issues changed since then. Raw rows are
+    appended, and a window function keeps the latest version of each issue for the clean table and
+    the dbt monthly summary. Retries with backoff, rate-limit handling, and logging cover the API calls.
+  </p>
+  <p>
+    GitHub's <em>since</em> filter is inclusive, so every run re-fetches a few issues it has already
+    loaded. During testing, one issue was captured only because of that overlap. A strict cursor
+    would have missed it permanently, and the deduplication step absorbs the repeats safely.
+  </p>
+  <p class="plinks"><a href="https://github.com/bcurran2/github-issues-sync">Repository</a></p>
+</article>
 
-    <article class="entry">
-      <time datetime="2026-10-20">October 20, 2026</time>
-      <h2>Building Electricity Baseline Screening: The Analysis</h2>
-      <p>
-        The first version estimated expected electricity use for each building from hour of day,
-        weekday or weekend, and temperature. It used 25 million hourly readings from about 1,600 buildings
-        in the public Building Data Genome 2 dataset, with the baselines built in BigQuery SQL. A
-        data-quality check then flagged 362 buildings for meter issues and kept 1,089 reliable baselines
-        for screening.
-      </p>
-      <p>
-        The Tableau Public dashboard is built on exported CSV files, so it stays available after the
-        temporary BigQuery tables expire.
-      </p>
-      <p class="plinks">
-        <a href="https://github.com/bcurran2/building-energy-baseline-screening">Repository</a>
-        <a href="https://public.tableau.com/app/profile/brian.curran/viz/BuildingElectricalBaselineScreening/BuildingElectricityBaselineScreening">Tableau dashboard</a>
-      </p>
-    </article>
+<article class="entry">
+  <time datetime="2026-11-17">November 17, 2026</time>
+  <h2>EIA Electricity Price Pipeline: API to Dashboard</h2>
+  <p>
+    This project loads U.S. retail electricity prices from the EIA API into BigQuery with Python on a
+    schedule. dbt cleans the data in a staging layer and builds a year-over-year price table with a
+    <code>LAG</code> window function, with tests on the key columns. Dashboards in Tableau Public and
+    Power BI read from the final table.
+  </p>
+  <p>
+    It was also my first project managed entirely through a git workflow: a new repository, small
+    commits, and each change reviewed before it was pushed.
+  </p>
+  <p class="plinks">
+    <a href="https://github.com/bcurran2/eia-energy-pipeline">Repository</a>
+    <a
+      href="https://public.tableau.com/app/profile/brian.curran/viz/ResidentialElectricityPricesColoradovs_Texas/EIADashboard">Tableau
+      dashboard</a>
+  </p>
+</article>
+
+<article class="entry">
+  <time datetime="2026-10-29">October 29, 2026</time>
+  <h2>Building Electricity Baseline Screening: From Analysis to Pipeline</h2>
+  <p>
+    I extended the baseline analysis into a repeatable pipeline with Python ingestion, dbt models in
+    staging, intermediate, and mart layers, about 25 data tests, and GitHub Actions. I designed the
+    analysis and validated the results, using AI tools to generate the code. A full
+    run reproduced the original results exactly, including the same 1,089 reliable building baselines.
+  </p>
+  <p>
+    I also rebuilt the Tableau dashboard in Power BI Desktop to compare how the two tools handle the
+    same data.
+  </p>
+  <p class="plinks"><a href="https://github.com/bcurran2/building-energy-baseline-screening">Repository</a><a
+      href="https://public.tableau.com/app/profile/brian.curran/viz/BuildingElectricalBaselineScreening/BuildingElectricityBaselineScreening">Tableau
+      dashboard</a></p>
+</article>
+
+<article class="entry">
+  <time datetime="2026-10-20">October 20, 2026</time>
+  <h2>Building Electricity Baseline Screening: The Analysis</h2>
+  <p>
+    The first version estimated expected electricity use for each building from hour of day,
+    weekday or weekend, and temperature. It used 25 million hourly readings from about 1,600 buildings
+    in the public Building Data Genome 2 dataset, with the baselines built in BigQuery SQL. A
+    data-quality check then flagged 362 buildings for meter issues and kept 1,089 reliable baselines
+    for screening.
+  </p>
+  <p>
+    The Tableau Public dashboard is built on exported CSV files, so it stays available after the
+    temporary BigQuery tables expire.
+  </p>
+  <p class="plinks">
+    <a href="https://github.com/bcurran2/building-energy-baseline-screening">Repository</a>
+    <a
+      href="https://public.tableau.com/app/profile/brian.curran/viz/BuildingElectricalBaselineScreening/BuildingElectricityBaselineScreening">Tableau
+      dashboard</a>
+  </p>
+</article>
