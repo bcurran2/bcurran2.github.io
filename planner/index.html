@@ -22,7 +22,7 @@ scripts:
     <input id="gpus" type="number" min="1" step="any" inputmode="decimal">
   </div>
   <div class="field">
-    <label for="budget">Or hardware budget ($ millions)</label>
+    <label for="budget">Or Hardware Budget ($ Millions)</label>
     <input id="budget" type="number" min="0" step="any" inputmode="decimal">
     <span class="hint" id="budget-hint"></span>
   </div>
@@ -31,31 +31,31 @@ scripts:
     <select id="state"></select>
   </div>
   <div class="field">
-    <label for="rate">Electricity rate ($ per kWh)</label>
+    <label for="rate">Electricity Rate ($ per kWh)</label>
     <input id="rate" type="number" min="0" step="0.001" inputmode="decimal">
     <span class="hint">Prefilled from EIA industrial rates. Edit it for your own contract.</span>
   </div>
   <div class="field">
-    <label for="avail">Power you can get, optional (MW)</label>
+    <label for="avail">Power You Can Get, Optional (MW)</label>
     <input id="avail" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 250">
     <span class="hint">Facility power at the utility meter.</span>
   </div>
   <details class="adv">
     <summary>Assumptions</summary>
     <div class="adv-grid">
-      <div class="field"><label for="days">Training run length (days)</label><input id="days" type="number" min="1"
+      <div class="field"><label for="days">Training Run Length (Days)</label><input id="days" type="number" min="1"
           step="any"></div>
-      <div class="field"><label for="mfu">Share of peak speed achieved (MFU)</label><input id="mfu" type="number"
+      <div class="field"><label for="mfu">Share of Peak Speed Achieved (MFU)</label><input id="mfu" type="number"
           min="0.01" max="1" step="0.01"></div>
-      <div class="field"><label for="goodput">Share of time training (goodput)</label><input id="goodput" type="number"
+      <div class="field"><label for="goodput">Share of Time Training (Goodput)</label><input id="goodput" type="number"
           min="0.01" max="1" step="0.01"></div>
-      <div class="field"><label for="pue">Facility overhead (PUE)</label><input id="pue" type="number" min="1"
+      <div class="field"><label for="pue">Facility Overhead (PUE)</label><input id="pue" type="number" min="1"
           step="0.01"></div>
-      <div class="field"><label for="util">Average utilization (%)</label><input id="util" type="number" min="1"
+      <div class="field"><label for="util">Average Utilization (%)</label><input id="util" type="number" min="1"
           max="100" step="1"><span class="hint">Scales energy, electricity, and tokens served. 100 is full load.</span>
       </div>
     </div>
-    <p class="hint"><button type="button" id="reset" class="linkbtn">Reset to defaults</button></p>
+    <p class="hint"><button type="button" id="reset" class="linkbtn">Reset to Defaults</button></p>
   </details>
 </form>
 
@@ -63,40 +63,40 @@ scripts:
   <p class="summary" id="summary"></p>
 
   <div class="tiles">
-    <div class="tile"><span class="k">Facility power</span><span class="v" id="o-power"></span><span class="s"
+    <div class="tile"><span class="k">Facility Power</span><span class="v" id="o-power"></span><span class="s"
         id="o-power-s"></span></div>
-    <div class="tile"><span class="k">Energy per year</span><span class="v" id="o-energy"></span><span class="s"
+    <div class="tile"><span class="k">Energy per Year</span><span class="v" id="o-energy"></span><span class="s"
         id="o-energy-s"></span></div>
-    <div class="tile"><span class="k">Electricity per year</span><span class="v" id="o-elec"></span><span class="s"
+    <div class="tile"><span class="k">Electricity per Year</span><span class="v" id="o-elec"></span><span class="s"
         id="o-elec-s"></span></div>
-    <div class="tile"><span class="k">Total investment</span><span class="v" id="o-total"></span><span class="s"
+    <div class="tile"><span class="k">Total Investment</span><span class="v" id="o-total"></span><span class="s"
         id="o-total-s"></span></div>
   </div>
 
   <div class="panel">
-    <h3>Where the investment goes</h3>
+    <h3>Where the Investment Goes</h3>
     <div class="split" id="split" role="img" aria-label="Share of investment in hardware and facility"></div>
     <ul class="legend" id="split-legend"></ul>
   </div>
 
   <div class="panel" id="power-check" hidden>
-    <h3>Power check</h3>
+    <h3>Power Check</h3>
     <div class="meter" id="meter" role="img"></div>
     <p id="power-msg"></p>
   </div>
 
   <div class="panel">
-    <h3>What it can train</h3>
+    <h3>What It Can Train</h3>
     <p id="train-msg"></p>
     <dl class="facts" id="facts"></dl>
   </div>
 
   <div class="panel" id="inference">
-    <h3>What it costs to serve</h3>
+    <h3>What It Costs to Serve</h3>
     <div class="conv">
-      <div class="field"><label for="tps">Tokens per second per GPU</label><input id="tps" type="number" min="0"
+      <div class="field"><label for="tps">Tokens per Second per GPU</label><input id="tps" type="number" min="0"
           step="any" inputmode="decimal"><span class="hint" id="tps-hint"></span></div>
-      <div class="field"><label for="years">Years to pay off hardware and facility</label><input id="years"
+      <div class="field"><label for="years">Years to Pay Off Hardware and Facility</label><input id="years"
           type="number" min="1" step="any" inputmode="decimal"><span class="hint">Default 5, the server life Amazon uses
           for part of its fleet.</span></div>
     </div>
@@ -105,18 +105,18 @@ scripts:
   </div>
 
   <div class="panel" id="convert">
-    <h3>Convert power to yearly energy</h3>
+    <h3>Convert Power to Yearly Energy</h3>
     <p class="hint">Power (MW) is how much the grid has to deliver at once. Energy (GWh) is how much it delivers over
       time. 1 MW running all year is 8.76 GWh.</p>
     <div class="conv">
       <div class="field"><label for="c-mw">Power (MW)</label><input id="c-mw" type="number" min="0" step="any"
           inputmode="decimal"></div>
-      <div class="field"><label for="c-util">Share of the year at that power</label><input id="c-util" type="number"
+      <div class="field"><label for="c-util">Share of the Year at That Power</label><input id="c-util" type="number"
           min="1" max="100" step="1" value="100"><span class="hint">Percent</span></div>
-      <div class="field"><label for="c-gwh">Energy per year (GWh)</label><input id="c-gwh" type="number" min="0"
+      <div class="field"><label for="c-gwh">Energy per Year (GWh)</label><input id="c-gwh" type="number" min="0"
           step="any" inputmode="decimal"></div>
     </div>
-    <p class="hint"><button type="button" id="c-use" class="linkbtn">Use this cluster's facility power</button></p>
+    <p class="hint"><button type="button" id="c-use" class="linkbtn">Use This Cluster's Facility Power</button></p>
   </div>
 
   <p class="notes">Hardware cost counts the GPU systems only. Networking and storage add power, which the calculator
