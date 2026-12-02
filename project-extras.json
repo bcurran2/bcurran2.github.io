@@ -132,5 +132,63 @@
         "caption": "Checks against published numbers"
       }
     ]
+  },
+  "olist-marketplace-pipeline": {
+    "title": "Olist Marketplace Pipeline",
+    "summary": "An analytics pipeline on about 100,000 real orders from Olist, a Brazilian e-commerce marketplace. Python loads nine raw CSV files into DuckDB, and dbt Core cleans them in staging models and builds tables for orders, customers, sellers, products, and category performance. 85 data tests run on every build, five of them warnings that flag known data problems, and GitHub Actions rebuilds everything on every push.",
+    "tools": [
+      "Python",
+      "DuckDB",
+      "dbt",
+      "SQL",
+      "GitHub Actions",
+      "Matplotlib"
+    ],
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/bcurran2/olist-marketplace-pipeline"
+      }
+    ],
+    "images": [
+      {
+        "src": "assets/projects/olist-reviews.webp",
+        "alt": "Bar chart of review scores: 54% of late orders get 1 star, while 62% of on-time orders get 5 stars",
+        "caption": "Late vs. on-time reviews"
+      },
+      {
+        "src": "assets/projects/olist-sellers.webp",
+        "alt": "Scatter plot of 627 sellers showing that a higher late-delivery rate goes with a lower average review score, correlation −0.52",
+        "caption": "Seller late rate vs. reviews"
+      }
+    ]
+  },
+  "sweeping-the-moon": {
+    "title": "Sweeping the Moon",
+    "summary": "A physics notebook inspired by the game Moon Sweepers: how long it would take to sweep all the dust off the Moon, from a toothbrush to a self-replicating robot fleet. It estimates the mass of the regolith, the energy to process and launch it, and whether removing it would change the Moon's orbit, Earth's tides, or the length of a day. Every graphic is drawn in Matplotlib from the notebook's own numbers.",
+    "tools": [
+      "Python",
+      "NumPy",
+      "Matplotlib",
+      "Jupyter"
+    ],
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/bcurran2/sweeping-the-moon"
+      }
+    ],
+    "images": [
+      {
+        "src": "assets/projects/moon-upgrade-path.webp",
+        "alt": "Six tool tiers from toothbrush to self-replicating fleet, with the time each needs to sweep the Moon, from 1.2 billion years down to about 76 years",
+        "caption": "Upgrade path"
+      },
+      {
+        "src": "assets/projects/moon-mission-stats.webp",
+        "alt": "Four stats: 451 trillion tonnes of regolith, about 76 years to dig it out, the Moon's orbit raised 12 km, and Earth's day 13 ms longer",
+        "caption": "Mission stats"
+      }
+    ]
   }
 }
