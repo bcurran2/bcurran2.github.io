@@ -14,9 +14,11 @@
 
   // One image: a single figure. Two or more: a slideshow that rotates, with
   // dots to pick a slide. It pauses on hover/focus and when motion is reduced.
-  function gallery(images) {
+  // aspect (optional, e.g. "1200 / 394") sets the frame shape; the default is 16:10.
+  function gallery(images, aspect) {
     var wrap = el('div', 'gallery');
     var stage = el('div', 'stage');
+    if (aspect) stage.style.aspectRatio = aspect;
     var slides = images.map(function (im, i) {
       var a = el('a', 'slide' + (i === 0 ? ' on' : ''));
       a.href = im.src; a.target = '_blank'; a.rel = 'noopener';
@@ -78,6 +80,8 @@
     }).join(' ');
   }
 
+  function validAspect(a) { return typeof a === 'string' && /^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(a) ? a : null; }  // "width / height"
+
   function safeUrl(u) { return typeof u === 'string' && (/^https:\/\//.test(u) || /^[a-z0-9_-]+\/$/i.test(u)) ? u : null; }  // https links, or a folder on this site like "planner/"
 
   function el(tag, cls, text) {
@@ -98,7 +102,7 @@
     box.appendChild(el('h3', null, x.title || titleFrom(p.name)));
     var summary = x.summary || p.description;
     if (summary) box.appendChild(el('p', null, summary));
-    if (x.images && x.images.length) box.appendChild(gallery(x.images));
+    if (x.images && x.images.length) box.appendChild(gallery(x.images, validAspect(x.aspect)));
     if (x.flow && x.flow.steps) {
       var flow = el('div', 'flow');
       flow.appendChild(el('p', 'flow-title', x.flow.title || ''));
