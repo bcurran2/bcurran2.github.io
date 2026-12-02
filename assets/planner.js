@@ -4,15 +4,19 @@
   'use strict';
 
   var HARDWARE = {
-    'GB200 NVL72': { gpusPerSystem: 72, peakPerGpu: 180e15 / 72, systemKw: 120.0, systemPrice: 3.0e6 },
-    'H100 (DGX H100)': { gpusPerSystem: 8, peakPerGpu: 989e12, systemKw: 10.2, systemPrice: null }
+    'GB200 NVL72': { gpusPerSystem: 72, peakPerGpu: 180e15 / 72, systemKw: 120.0, systemPrice: 3.0e6, servePerGpu: 2327 },
+    'H100 (DGX H100)': { gpusPerSystem: 8, peakPerGpu: 989e12, systemKw: 10.2, systemPrice: null, servePerGpu: null }
   };
   var CLUSTER_OVERHEAD = 6912 / 6240;           // Vertiv reference design for GB200 NVL72
   var FAC_CAPEX_LOW = 8.9e6, FAC_CAPEX_HIGH = 23.3e6;   // $ per MW of IT load, Cushman & Wakefield 2026
   var FAC_CAPEX_MID = (FAC_CAPEX_LOW + FAC_CAPEX_HIGH) / 2;
   var CHINCHILLA_TOKENS_PER_PARAM = 20;
   var LLAMA3_405B_FLOP = 3.8e25;
-  var DEFAULTS = { hw: 'GB200 NVL72', gpus: 10000, state: 'Texas', avail: '', days: 90, mfu: 0.40, goodput: 0.90, pue: 1.54 };
+  // Inference example: GB200 NVL72, DeepSeek-R1, MLPerf Inference v5.1 Closed, server scenario (2,327 tokens/s per GPU).
+  // Server-life default: Amazon cut a subset of server useful lives from six to five years, effective Jan 1, 2025 (10-Q).
+  var HOURS_PER_YEAR = 8760;
+  var DEFAULTS = { hw: 'GB200 NVL72', gpus: 10000, state: 'Texas', avail: '', days: 90, mfu: 0.40, goodput: 0.90, pue: 1.54,
+                   util: 100, years: 5 };
 
   // EIA Electric Power Monthly, Table 5.6.A, average industrial price, November 2025 (cents per kWh)
   var STATES = [
@@ -61,6 +65,7 @@
   }
   function gwh(x) { return x >= 1000 ? (x / 1000).toFixed(2) + ' TWh' : x.toFixed(1) + ' GWh'; }
   function int(x) { return Math.round(x).toLocaleString('en-US'); }
+  function perMillion(x) { return x >= 1 ? '$' + x.toFixed(2) : x >= 0.1 ? '$' + x.toFixed(3) : '$' + x.toFixed(4); }
 
   // ---- the model ----
   function compute(i) {
@@ -68,19 +73,27 @@
     var systems = i.gpus / h.gpusPerSystem;
     var itMw = systems * h.systemKw / 1000 * CLUSTER_OVERHEAD;
     var facMw = itMw * i.pue;
-    var energyMwh = facMw * 8760;
+    var energyMwh = facMw * HOURS_PER_YEAR * i.util / 100;
     var peak = i.gpus * h.peakPerGpu;
     var flop = peak * i.mfu * i.goodput * i.days * 86400;
     var n = Math.sqrt(flop / (6 * CHINCHILLA_TOKENS_PER_PARAM));
     var hw = h.systemPrice === null ? null : systems * h.systemPrice;
+    var fac = itMw * FAC_CAPEX_MID;
+    var elec = energyMwh * 1000 * i.rate;
+    // inference: tokens generated per year at this utilization
+    var served = i.tps > 0 ? i.gpus * i.tps * (i.util / 100) * HOURS_PER_YEAR * 3600 : null;
+    var perM = served ? served / 1e6 : null;
     return {
       systems: systems, itMw: itMw, facMw: facMw,
       energyGwh: energyMwh / 1000,
-      elec: energyMwh * 1000 * i.rate,
+      elec: elec,
       hwCost: hw,
-      facCost: itMw * FAC_CAPEX_MID, facLow: itMw * FAC_CAPEX_LOW, facHigh: itMw * FAC_CAPEX_HIGH,
+      facCost: fac, facLow: itMw * FAC_CAPEX_LOW, facHigh: itMw * FAC_CAPEX_HIGH,
       peak: peak, flop: flop, params: n, tokens: CHINCHILLA_TOKENS_PER_PARAM * n,
-      mwPerGpu: facMw / i.gpus
+      mwPerGpu: facMw / i.gpus,
+      served: served,
+      elecPerM: perM ? elec / perM : null,
+      allInPerM: perM && hw !== null ? ((hw + fac) / i.years + elec) / perM : null
     };
   }
 
@@ -89,12 +102,14 @@
   function read() {
     return {
       hw: $('hw').value, gpus: num('gpus'), rate: num('rate'), avail: num('avail'),
-      days: num('days'), mfu: num('mfu'), goodput: num('goodput'), pue: num('pue')
+      days: num('days'), mfu: num('mfu'), goodput: num('goodput'), pue: num('pue'),
+      util: num('util'), tps: num('tps'), years: num('years')
     };
   }
   function valid(i) {
     return i.gpus > 0 && i.rate >= 0 && i.days > 0 && i.mfu > 0 && i.mfu <= 1 &&
-           i.goodput > 0 && i.goodput <= 1 && i.pue >= 1;
+           i.goodput > 0 && i.goodput <= 1 && i.pue >= 1 &&
+           i.util > 0 && i.util <= 100 && i.years > 0 && !(i.tps < 0);
   }
 
   function render() {
@@ -111,6 +126,7 @@
     $('o-power').textContent = mw(r.facMw);
     $('o-power-s').textContent = mw(r.itMw) + ' of IT load, PUE ' + i.pue;
     $('o-energy').textContent = gwh(r.energyGwh);
+    $('o-energy-s').textContent = i.util >= 100 ? 'if run at full load all year' : 'at ' + i.util + '% average utilization';
     $('o-elec').textContent = money(r.elec);
     $('o-elec-s').textContent = '$' + i.rate.toFixed(4) + ' per kWh';
 
@@ -161,6 +177,20 @@
       ['Model size (Chinchilla rule)', count(r.params) + ' parameters, ' + count(r.tokens) + ' tokens'],
       ['Compared with Llama 3.1 405B', (r.flop / LLAMA3_405B_FLOP).toFixed(r.flop / LLAMA3_405B_FLOP < 10 ? 2 : 1) + '× its training compute']
     ].forEach(function (f) { facts.appendChild(el('dt', null, f[0])); facts.appendChild(el('dd', null, f[1])); });
+
+    // inference
+    var inf = $('inf-facts'); inf.textContent = '';
+    if (r.served === null) {
+      $('inf-msg').textContent = 'Enter a throughput per GPU to see what serving a model would cost.';
+      return;
+    }
+    $('inf-msg').textContent = 'Serving at ' + int(i.tps) + ' tokens per second per GPU, at ' + i.util +
+      '% average utilization, with hardware and facility spread over ' + i.years + ' years.';
+    [
+      ['Tokens generated per year', count(r.served)],
+      ['Electricity per million tokens', perMillion(r.elecPerM)],
+      ['All-in cost per million tokens', r.allInPerM === null ? 'n/a, no published hardware price' : perMillion(r.allInPerM)]
+    ].forEach(function (f) { inf.appendChild(el('dt', null, f[0])); inf.appendChild(el('dd', null, f[1])); });
   }
 
   // ---- wiring ----
@@ -176,6 +206,13 @@
     $('budget-hint').textContent = 'GPU systems only, at about $' + Math.round(h.systemPrice / h.gpusPerSystem).toLocaleString('en-US') + ' per GPU (analyst estimate).';
     b.value = g > 0 ? +(g * h.systemPrice / h.gpusPerSystem / 1e6).toFixed(1) : '';
   }
+  function setTpsFromHw() {
+    var h = HARDWARE[$('hw').value];
+    $('tps').value = h.servePerGpu === null ? '' : h.servePerGpu;
+    $('tps-hint').textContent = h.servePerGpu === null
+      ? 'No published example set for this hardware. Enter your own.'
+      : 'Example: DeepSeek-R1, MLPerf Inference v5.1 server test. Varies about 17× by model.';
+  }
   function setRateFromState() {
     var s = $('state').value;
     for (var k = 0; k < STATES.length; k++) if (STATES[k][0] === s) { $('rate').value = (STATES[k][1] / 100).toFixed(4); return; }
@@ -185,7 +222,8 @@
     $('hw').value = DEFAULTS.hw; $('gpus').value = DEFAULTS.gpus; $('state').value = DEFAULTS.state;
     $('avail').value = DEFAULTS.avail; $('days').value = DEFAULTS.days; $('mfu').value = DEFAULTS.mfu;
     $('goodput').value = DEFAULTS.goodput; $('pue').value = DEFAULTS.pue;
-    setRateFromState(); setBudgetFromGpus();
+    $('util').value = DEFAULTS.util; $('years').value = DEFAULTS.years;
+    setRateFromState(); setBudgetFromGpus(); setTpsFromHw();
     syncing = false; render();
   }
 
@@ -207,12 +245,12 @@
     var custom = el('option', null, 'Custom rate'); custom.value = 'Custom'; $('state').appendChild(custom);
 
     $('calc').addEventListener('submit', function (e) { e.preventDefault(); });
-    $('hw').addEventListener('change', function () { setBudgetFromGpus(); render(); });
+    $('hw').addEventListener('change', function () { setBudgetFromGpus(); setTpsFromHw(); render(); });
     $('gpus').addEventListener('input', function () { if (!syncing) { setBudgetFromGpus(); render(); } });
     $('budget').addEventListener('input', function () { if (!syncing) { setGpusFromBudget(); render(); } });
     $('state').addEventListener('change', function () { if ($('state').value !== 'Custom') setRateFromState(); render(); });
     $('rate').addEventListener('input', function () { $('state').value = 'Custom'; render(); });
-    ['avail', 'days', 'mfu', 'goodput', 'pue'].forEach(function (id) { $(id).addEventListener('input', render); });
+    ['avail', 'days', 'mfu', 'goodput', 'pue', 'util', 'tps', 'years'].forEach(function (id) { $(id).addEventListener('input', render); });
     $('reset').addEventListener('click', defaults);
     $('c-mw').addEventListener('input', convFromMw);
     $('c-util').addEventListener('input', convFromMw);

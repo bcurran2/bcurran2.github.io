@@ -1,91 +1,133 @@
 ---
 layout: default
 title: "Cluster Calculator · Brian Curran"
-description: "Enter a GPU count, state, and electricity rate to see the power, energy, cost, and largest training run for an AI cluster."
+description: "Enter a GPU count, state, and electricity rate to see the power, energy, cost, and largest training run
+for an AI cluster."
 scripts:
-  - planner.js
+- planner.js
 ---
-    <h2 class="calc-title">AI Data Center Cluster Calculator</h2>
-    <p class="calc-intro">Enter the size of a GPU cluster and where it will run. The calculator shows the power it needs, what it costs to build and run, and the largest model it could train. It uses the same published figures and formulas as my <a href="https://github.com/bcurran2/data-center-scaling-planner">scaling planner notebook</a>.</p>
+<h2 class="calc-title">AI Data Center Cluster Calculator</h2>
+<p class="calc-intro">Enter the size of a GPU cluster and where it will run. The calculator shows the power it needs,
+  what it costs to build and run, the largest model it could train, and what serving a model on it would cost per token.
+  It uses the same published figures and formulas as my <a
+    href="https://github.com/bcurran2/data-center-scaling-planner">scaling planner notebook</a>.</p>
 
-    <form id="calc" class="calc-form" autocomplete="off" novalidate>
-      <div class="field">
-        <label for="hw">Hardware</label>
-        <select id="hw"></select>
+<form id="calc" class="calc-form" autocomplete="off" novalidate>
+  <div class="field">
+    <label for="hw">Hardware</label>
+    <select id="hw"></select>
+  </div>
+  <div class="field">
+    <label for="gpus">Number of GPUs</label>
+    <input id="gpus" type="number" min="1" step="any" inputmode="decimal">
+  </div>
+  <div class="field">
+    <label for="budget">Or hardware budget ($ millions)</label>
+    <input id="budget" type="number" min="0" step="any" inputmode="decimal">
+    <span class="hint" id="budget-hint"></span>
+  </div>
+  <div class="field">
+    <label for="state">State</label>
+    <select id="state"></select>
+  </div>
+  <div class="field">
+    <label for="rate">Electricity rate ($ per kWh)</label>
+    <input id="rate" type="number" min="0" step="0.001" inputmode="decimal">
+    <span class="hint">Prefilled from EIA industrial rates. Edit it for your own contract.</span>
+  </div>
+  <div class="field">
+    <label for="avail">Power you can get, optional (MW)</label>
+    <input id="avail" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 250">
+    <span class="hint">Facility power at the utility meter.</span>
+  </div>
+  <details class="adv">
+    <summary>Assumptions</summary>
+    <div class="adv-grid">
+      <div class="field"><label for="days">Training run length (days)</label><input id="days" type="number" min="1"
+          step="any"></div>
+      <div class="field"><label for="mfu">Share of peak speed achieved (MFU)</label><input id="mfu" type="number"
+          min="0.01" max="1" step="0.01"></div>
+      <div class="field"><label for="goodput">Share of time training (goodput)</label><input id="goodput" type="number"
+          min="0.01" max="1" step="0.01"></div>
+      <div class="field"><label for="pue">Facility overhead (PUE)</label><input id="pue" type="number" min="1"
+          step="0.01"></div>
+      <div class="field"><label for="util">Average utilization (%)</label><input id="util" type="number" min="1"
+          max="100" step="1"><span class="hint">Scales energy, electricity, and tokens served. 100 is full load.</span>
       </div>
-      <div class="field">
-        <label for="gpus">Number of GPUs</label>
-        <input id="gpus" type="number" min="1" step="any" inputmode="decimal">
-      </div>
-      <div class="field">
-        <label for="budget">Or hardware budget ($ millions)</label>
-        <input id="budget" type="number" min="0" step="any" inputmode="decimal">
-        <span class="hint" id="budget-hint"></span>
-      </div>
-      <div class="field">
-        <label for="state">State</label>
-        <select id="state"></select>
-      </div>
-      <div class="field">
-        <label for="rate">Electricity rate ($ per kWh)</label>
-        <input id="rate" type="number" min="0" step="0.001" inputmode="decimal">
-        <span class="hint">Prefilled from EIA industrial rates. Edit it for your own contract.</span>
-      </div>
-      <div class="field">
-        <label for="avail">Power you can get, optional (MW)</label>
-        <input id="avail" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 250">
-        <span class="hint">Facility power at the utility meter.</span>
-      </div>
-      <details class="adv">
-        <summary>Assumptions</summary>
-        <div class="adv-grid">
-          <div class="field"><label for="days">Training run length (days)</label><input id="days" type="number" min="1" step="any"></div>
-          <div class="field"><label for="mfu">Share of peak speed achieved (MFU)</label><input id="mfu" type="number" min="0.01" max="1" step="0.01"></div>
-          <div class="field"><label for="goodput">Share of time training (goodput)</label><input id="goodput" type="number" min="0.01" max="1" step="0.01"></div>
-          <div class="field"><label for="pue">Facility overhead (PUE)</label><input id="pue" type="number" min="1" step="0.01"></div>
-        </div>
-        <p class="hint"><button type="button" id="reset" class="linkbtn">Reset to defaults</button></p>
-      </details>
-    </form>
+    </div>
+    <p class="hint"><button type="button" id="reset" class="linkbtn">Reset to defaults</button></p>
+  </details>
+</form>
 
-    <section class="results" id="results" aria-live="polite">
-      <p class="summary" id="summary"></p>
+<section class="results" id="results" aria-live="polite">
+  <p class="summary" id="summary"></p>
 
-      <div class="tiles">
-        <div class="tile"><span class="k">Facility power</span><span class="v" id="o-power"></span><span class="s" id="o-power-s"></span></div>
-        <div class="tile"><span class="k">Energy per year</span><span class="v" id="o-energy"></span><span class="s">if run at full load all year</span></div>
-        <div class="tile"><span class="k">Electricity per year</span><span class="v" id="o-elec"></span><span class="s" id="o-elec-s"></span></div>
-        <div class="tile"><span class="k">Total investment</span><span class="v" id="o-total"></span><span class="s" id="o-total-s"></span></div>
-      </div>
+  <div class="tiles">
+    <div class="tile"><span class="k">Facility power</span><span class="v" id="o-power"></span><span class="s"
+        id="o-power-s"></span></div>
+    <div class="tile"><span class="k">Energy per year</span><span class="v" id="o-energy"></span><span class="s"
+        id="o-energy-s"></span></div>
+    <div class="tile"><span class="k">Electricity per year</span><span class="v" id="o-elec"></span><span class="s"
+        id="o-elec-s"></span></div>
+    <div class="tile"><span class="k">Total investment</span><span class="v" id="o-total"></span><span class="s"
+        id="o-total-s"></span></div>
+  </div>
 
-      <div class="panel">
-        <h3>Where the investment goes</h3>
-        <div class="split" id="split" role="img" aria-label="Share of investment in hardware and facility"></div>
-        <ul class="legend" id="split-legend"></ul>
-      </div>
+  <div class="panel">
+    <h3>Where the investment goes</h3>
+    <div class="split" id="split" role="img" aria-label="Share of investment in hardware and facility"></div>
+    <ul class="legend" id="split-legend"></ul>
+  </div>
 
-      <div class="panel" id="power-check" hidden>
-        <h3>Power check</h3>
-        <div class="meter" id="meter" role="img"></div>
-        <p id="power-msg"></p>
-      </div>
+  <div class="panel" id="power-check" hidden>
+    <h3>Power check</h3>
+    <div class="meter" id="meter" role="img"></div>
+    <p id="power-msg"></p>
+  </div>
 
-      <div class="panel">
-        <h3>What it can train</h3>
-        <p id="train-msg"></p>
-        <dl class="facts" id="facts"></dl>
-      </div>
+  <div class="panel">
+    <h3>What it can train</h3>
+    <p id="train-msg"></p>
+    <dl class="facts" id="facts"></dl>
+  </div>
 
-      <div class="panel" id="convert">
-        <h3>Convert power to yearly energy</h3>
-        <p class="hint">Power (MW) is how much the grid has to deliver at once. Energy (GWh) is how much it delivers over time. 1 MW running all year is 8.76 GWh.</p>
-        <div class="conv">
-          <div class="field"><label for="c-mw">Power (MW)</label><input id="c-mw" type="number" min="0" step="any" inputmode="decimal"></div>
-          <div class="field"><label for="c-util">Share of the year at that power</label><input id="c-util" type="number" min="1" max="100" step="1" value="100"><span class="hint">Percent</span></div>
-          <div class="field"><label for="c-gwh">Energy per year (GWh)</label><input id="c-gwh" type="number" min="0" step="any" inputmode="decimal"></div>
-        </div>
-        <p class="hint"><button type="button" id="c-use" class="linkbtn">Use this cluster's facility power</button></p>
-      </div>
+  <div class="panel" id="inference">
+    <h3>What it costs to serve</h3>
+    <div class="conv">
+      <div class="field"><label for="tps">Tokens per second per GPU</label><input id="tps" type="number" min="0"
+          step="any" inputmode="decimal"><span class="hint" id="tps-hint"></span></div>
+      <div class="field"><label for="years">Years to pay off hardware and facility</label><input id="years"
+          type="number" min="1" step="any" inputmode="decimal"><span class="hint">Default 5, the server life Amazon uses
+          for part of its fleet.</span></div>
+    </div>
+    <p id="inf-msg"></p>
+    <dl class="facts" id="inf-facts"></dl>
+  </div>
 
-      <p class="notes">Hardware cost counts the GPU systems only. Networking and storage add power, which the calculator includes, but they have no published price here, so treat the total as a floor. Facility cost uses the midpoint of a published per-megawatt range. Energy and electricity assume full load all year, which is an upper bound. GB200 NVL72 pricing is an analyst estimate, not a list price. Electricity rates are EIA average industrial prices for November 2025 (Electric Power Monthly, Table 5.6.A). Sources for every figure are listed in the <a href="https://github.com/bcurran2/data-center-scaling-planner#sources">README</a>. This is a planning calculator, not a forecast.</p>
-    </section>
+  <div class="panel" id="convert">
+    <h3>Convert power to yearly energy</h3>
+    <p class="hint">Power (MW) is how much the grid has to deliver at once. Energy (GWh) is how much it delivers over
+      time. 1 MW running all year is 8.76 GWh.</p>
+    <div class="conv">
+      <div class="field"><label for="c-mw">Power (MW)</label><input id="c-mw" type="number" min="0" step="any"
+          inputmode="decimal"></div>
+      <div class="field"><label for="c-util">Share of the year at that power</label><input id="c-util" type="number"
+          min="1" max="100" step="1" value="100"><span class="hint">Percent</span></div>
+      <div class="field"><label for="c-gwh">Energy per year (GWh)</label><input id="c-gwh" type="number" min="0"
+          step="any" inputmode="decimal"></div>
+    </div>
+    <p class="hint"><button type="button" id="c-use" class="linkbtn">Use this cluster's facility power</button></p>
+  </div>
+
+  <p class="notes">Hardware cost counts the GPU systems only. Networking and storage add power, which the calculator
+    includes, but they have no published price here, so treat the total as a floor. Facility cost uses the midpoint of a
+    published per-megawatt range. Energy and electricity scale with average utilization; the default of 100% is an upper
+    bound. The serving throughput default is NVIDIA's published GB200 NVL72 result for DeepSeek-R1 in the MLPerf
+    Inference v5.1 server test, counted as generated tokens. It is a best case for one model with FP4 weights; larger
+    models run far slower, so enter a figure for your own model. All-in cost per token spreads hardware and facility
+    over the same number of years, and buildings last longer than servers, so it leans high. GB200 NVL72 pricing is an
+    analyst estimate, not a list price. Electricity rates are EIA average industrial prices for November 2025 (Electric
+    Power Monthly, Table 5.6.A). Sources for every figure are listed in the <a
+      href="https://github.com/bcurran2/data-center-scaling-planner#sources">README</a>. This is a planning calculator,
+    not a forecast.</p>
+</section>
