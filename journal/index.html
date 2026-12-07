@@ -9,6 +9,31 @@ nav: journal
   showed.</p>
 
 <article class="entry">
+  <time datetime="2026-12-04">December 4, 2026</time>
+  <h2>Building Energy Performance Analytics: Separating Weather from Performance</h2>
+  <p>
+    A raw year-over-year energy number mixes two things: a hotter or colder year, and a real change in how
+    a building runs. This project takes 975 buildings across 8 sites in the public Building Data Genome 2
+    dataset, fits a weather baseline for each building on 2016, and predicts what 2017 should have used
+    under 2017 weather. The gap between actual and expected is the underlying change.
+  </p>
+  <p>
+    Across the portfolio, electricity use fell 3.4% on calendar-matched days. Weather explains only 0.6
+    points of that; the other 2.8 points is underlying change. 211 buildings show an unexplained change of
+    10% or more (140 down, 71 up), and 61 get a low-confidence flag instead of a call because their
+    baseline didn't fit well. A modeled 2°F setpoint shift saves about 1.5% of use, and the demand marts
+    add peak kW, load factor, and cost at placeholder rates.
+  </p>
+  <p>
+    The data runs through dbt staging, intermediate, and mart models in the BigQuery free sandbox, with a
+    Python step for the per-building baseline fits, and ends in three Tableau Public dashboards. I designed
+    the analysis, built the dashboards, and checked the results, using AI tools to generate most of the
+    code.
+  </p>
+  <p class="plinks"><a href="https://github.com/bcurran2/building-energy-performance-analytics">Repository</a><a href="https://public.tableau.com/app/profile/brian.curran/viz/BuildingEnergyPerformanceAnalytics/PortfolioOverview">Tableau dashboard</a></p>
+</article>
+
+<article class="entry">
   <time datetime="2026-12-01">December 1, 2026</time>
   <h2>Sweeping the Moon: A Physics Notebook Built on a Game</h2>
   <p>

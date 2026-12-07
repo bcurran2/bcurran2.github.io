@@ -1,5 +1,6 @@
 // Builds the project list from projects.json (written daily from pinned repositories)
-// plus hand-written overrides in project-extras.json. If either file is missing,
+// plus hand-written overrides in project-extras.json. Unpinned projects that have an
+// entry in project-extras.json are shown after the pinned ones. If either file is missing,
 // the static project cards already in the page stay as they are.
 (function () {
   var list = document.getElementById('project-list');
@@ -145,9 +146,16 @@
     var data = res[0], extras = res[1] || {};
     if (!data || !data.projects || !data.projects.length) return;
     var frag = document.createDocumentFragment();
+    var shown = {};
     data.projects.forEach(function (p) {
       if (!p || !p.name || !safeUrl(p.url)) return;
+      shown[p.name] = true;
       frag.appendChild(card(p, extras[p.name] || {}));
+    });
+    // Projects in project-extras.json that aren't pinned go after the pinned ones.
+    Object.keys(extras).forEach(function (name) {
+      if (shown[name]) return;
+      frag.appendChild(card({ name: name, url: 'https://github.com/bcurran2/' + name }, extras[name]));
     });
     if (!frag.childNodes.length) return;
     list.textContent = '';

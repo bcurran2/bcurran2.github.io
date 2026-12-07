@@ -1,4 +1,43 @@
 {
+  "building-energy-performance-analytics": {
+    "title": "Building Energy Performance Analytics",
+    "summary": "Weather-normalized electricity use for 975 buildings across 8 sites in the public Building Data Genome 2 dataset, comparing 2017 to 2016. Per-building balance-point models fit on 2016 weather split each year-over-year change into a weather effect and an underlying change, and 211 buildings are flagged for an unexplained change of 10% or more. dbt marts also cover peak demand, load factor, and a modeled 2°F setpoint scenario, published as three Tableau Public dashboards.",
+    "tools": [
+      "Python",
+      "BigQuery",
+      "dbt",
+      "SQL",
+      "Tableau"
+    ],
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/bcurran2/building-energy-performance-analytics"
+      },
+      {
+        "label": "Tableau dashboard",
+        "url": "https://public.tableau.com/app/profile/brian.curran/viz/BuildingEnergyPerformanceAnalytics/PortfolioOverview"
+      }
+    ],
+    "aspect": "1200 / 857",
+    "images": [
+      {
+        "src": "assets/projects/bep-overview.webp",
+        "alt": "Portfolio overview: total change −3.4%, underlying change −2.8%, weather effect −0.6%, with monthly actual vs weather-expected use and the year-over-year breakdown",
+        "caption": "Portfolio overview"
+      },
+      {
+        "src": "assets/projects/bep-drilldown.webp",
+        "alt": "Building drill-down: top 15 buildings at one site by underlying change, colored by anomaly status, and a monthly actual vs weather-expected chart",
+        "caption": "Building drill-down"
+      },
+      {
+        "src": "assets/projects/bep-demand-cost.webp",
+        "alt": "Demand and cost: estimated energy and demand cost by month, average load factor by space use, and modeled savings from a 2°F setpoint shift by site and space use",
+        "caption": "Demand and cost"
+      }
+    ]
+  },
   "building-energy-baseline-screening": {
     "title": "Building Electricity Baseline Screening",
     "summary": "Built hourly electricity baselines from 25M readings across ~1,600 buildings in the public Building Data Genome 2 dataset. A data-quality check flagged 362 buildings for meter issues and kept 1,089 reliable baselines. Run end to end with Python ingest, dbt models, and GitHub Actions, with the dashboard published in Tableau Public and rebuilt in Power BI.",
