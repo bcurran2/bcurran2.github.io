@@ -9,6 +9,31 @@ nav: journal
   showed.</p>
 
 <article class="entry">
+  <time datetime="2026-12-11">December 11, 2026</time>
+  <h2>Capital Project Delay Forecast: How Late NYC Projects Finish</h2>
+  <p>
+    New York City publishes forecast completion dates for its capital construction projects, and updates
+    them three times a year. This project measures how late projects finish compared with the first
+    forecast date they reported, using three years of the City's Capital Projects Dashboard data, and
+    turns the result into a forecast with a P50 and a P80/P90 range.
+  </p>
+  <p>
+    70% of the 729 projects measured finished late, with a median delay of 242 days. Phase at the time
+    of the forecast made the biggest difference: projects already in construction ran a median 121 days
+    late, while projects forecast before construction started ran 480 days late. Agency forecast dates
+    held 30% of the time.
+  </p>
+  <p>
+    About 30% of the projects hadn't finished yet, and they were the late ones, so leaving them out made
+    the forecasts look far more accurate than they were. The notebook keeps them in with Kaplan-Meier
+    estimation and backtests the forecast on later projects: separate forecasts by phase stayed on target,
+    while a single citywide forecast missed. This was my first forecasting project. I designed the
+    analysis and checked each step against the data, using AI tools to generate the code.
+  </p>
+  <p class="plinks"><a href="https://github.com/bcurran2/capital-project-delay-forecast">Repository</a><a href="https://colab.research.google.com/github/bcurran2/capital-project-delay-forecast/blob/main/notebooks/01_delay_forecast.ipynb">Open in Colab</a></p>
+</article>
+
+<article class="entry">
   <time datetime="2026-12-04">December 4, 2026</time>
   <h2>Building Energy Performance Analytics: Separating Weather from Performance</h2>
   <p>

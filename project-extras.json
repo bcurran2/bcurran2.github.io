@@ -230,5 +230,43 @@
         "caption": "Mission stats"
       }
     ]
+  },
+  "capital-project-delay-forecast": {
+    "title": "Capital Project Delay Forecast",
+    "summary": "How late New York City capital construction projects finish compared with their first forecast completion date, from three years of the City's public Capital Projects Dashboard reports. 70% of 729 projects finished late, with a median delay of 242 days. Projects still open are kept in with Kaplan-Meier estimation instead of being dropped, and P50/P80/P90 forecasts by project phase were backtested on later projects.",
+    "tools": [
+      "Python",
+      "pandas",
+      "NumPy",
+      "Matplotlib",
+      "Jupyter"
+    ],
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/bcurran2/capital-project-delay-forecast"
+      },
+      {
+        "label": "Open in Colab",
+        "url": "https://colab.research.google.com/github/bcurran2/capital-project-delay-forecast/blob/main/notebooks/01_delay_forecast.ipynb"
+      },
+      {
+        "label": "Open in Binder",
+        "url": "https://mybinder.org/v2/gh/bcurran2/capital-project-delay-forecast/main?labpath=notebooks/01_delay_forecast.ipynb"
+      }
+    ],
+    "aspect": "1200 / 672",
+    "images": [
+      {
+        "src": "assets/projects/cap-forecast-ranges.webp",
+        "alt": "Forecast delay ranges by project phase: construction projects P50 121 days, P80 565, P90 801; pre-construction P50 480 days, P80 and P90 more than 654; all 729 projects P50 242 days, P80 729, P90 more than 824",
+        "caption": "Forecast delay ranges by phase"
+      },
+      {
+        "src": "assets/projects/cap-delay-curve.webp",
+        "alt": "Share of projects not yet finished by days after the forecast date: about 70% are unfinished at the forecast date when open projects are included, compared with a much lower curve for finished projects only",
+        "caption": "How long after the forecast date projects finish"
+      }
+    ]
   }
 }
